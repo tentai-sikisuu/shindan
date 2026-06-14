@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>無料診断メニュー｜意識の探究ラボMitra</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans JP', -apple-system, sans-serif;
+    background: url('https://s3-ap-northeast-1.amazonaws.com/s3.peraichi.com/userData/62159751-f1c8-44f5-8d73-574a0a0014b5/img/6ad4fe40-f54b-013e-a591-0a58a9feac02/file.png') center center / cover fixed, linear-gradient(135deg, #fff0f6 0%, #f8f0ff 50%, #f0f8ff 100%);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* キラキラ星アニメーション */
+  .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite;
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(1.4); opacity: 0; }
+  }
+
+  .page-content { position: relative; z-index: 1; }
+
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 2.5rem 1.5rem 2rem;
+    background: rgba(255,255,255,0.88);
+    border-radius: 28px;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: 0 8px 40px rgba(200,130,180,0.15);
+    border: 1px solid rgba(255,200,230,0.5);
+    backdrop-filter: blur(10px);
+    animation: float 4s ease-in-out infinite;
+  }
+  .header-icon { font-size: 52px; margin-bottom: 0.75rem; display: block; }
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ffe0f0, #f0e0ff, #ffe0f0);
+    background-size: 200% auto;
+    animation: shimmer 3s linear infinite;
+    color: #c060a0;
+    font-size: 11px; font-weight: 700;
+    padding: 5px 16px; border-radius: 20px;
+    margin-bottom: 0.75rem; letter-spacing: 0.05em;
+  }
+  .header h1 {
+    font-size: 22px; font-weight: 700;
+    background: linear-gradient(135deg, #c060a0, #9060d0, #c060a0);
+    background-size: 200% auto;
+    animation: shimmer 4s linear infinite;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.5; margin-bottom: 0.75rem;
+  }
+  .header p { font-size: 13px; color: #999; line-height: 1.7; }
+
+  .divider {
+    max-width: 480px; margin: 0 auto 1.5rem;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #f0c0e0, transparent); }
+  .divider-star { font-size: 14px; color: #e0a0d0; }
+
+  .cards {
+    display: flex; flex-direction: column; gap: 1.25rem;
+    max-width: 480px; margin: 0 auto;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.92);
+    border-radius: 24px;
+    padding: 1.75rem 1.5rem;
+    box-shadow: 0 4px 24px rgba(200,130,180,0.12);
+    border: 1px solid rgba(255,200,230,0.4);
+    text-decoration: none;
+    display: block;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  }
+  .card::after {
+    content: '';
+    position: absolute; top: -50%; right: -30%;
+    width: 120px; height: 120px; border-radius: 50%;
+    opacity: 0.06; pointer-events: none;
+  }
+  .card-1::before { background: linear-gradient(90deg, #f06090, #c060d0, #f06090); background-size: 200% auto; animation: shimmer 3s linear infinite; }
+  .card-1::after { background: radial-gradient(circle, #f06090, transparent); }
+  .card-2::before { background: linear-gradient(90deg, #a060d0, #6090f0, #a060d0); background-size: 200% auto; animation: shimmer 3s linear infinite; }
+  .card-2::after { background: radial-gradient(circle, #a060d0, transparent); }
+  .card-3::before { background: linear-gradient(90deg, #f09030, #f06090, #f09030); background-size: 200% auto; animation: shimmer 3s linear infinite; }
+  .card-3::after { background: radial-gradient(circle, #f09030, transparent); }
+
+  .card:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 12px 40px rgba(200,130,180,0.25); }
+
+  .card-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .card-icon-wrap { position: relative; flex-shrink: 0; }
+  .card-icon {
+    width: 60px; height: 60px; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; position: relative; z-index: 1;
+  }
+  .icon-1 { background: linear-gradient(135deg, #ffe0f0, #f0d0ff); box-shadow: 0 4px 16px rgba(240,96,144,0.2); }
+  .icon-2 { background: linear-gradient(135deg, #e0d8ff, #d0e8ff); box-shadow: 0 4px 16px rgba(128,96,208,0.2); }
+  .icon-3 { background: linear-gradient(135deg, #ffe8d0, #ffd8f0); box-shadow: 0 4px 16px rgba(240,144,48,0.2); }
+  .pulse {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    border-radius: 18px; animation: pulse-ring 2s ease-out infinite;
+  }
+  .pulse-1 { border: 2px solid rgba(240,96,144,0.4); }
+  .pulse-2 { border: 2px solid rgba(128,96,208,0.4); }
+  .pulse-3 { border: 2px solid rgba(240,144,48,0.4); }
+
+  .card-info { flex: 1; }
+  .card-badge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px; margin-bottom: 4px; letter-spacing: 0.05em;
+  }
+  .badge-1 { background: #ffe0f0; color: #c060a0; }
+  .badge-2 { background: #e8e0ff; color: #7060c0; }
+  .badge-3 { background: #ffe8d0; color: #c07030; }
+  .card-title { font-size: 17px; font-weight: 700; color: #3d1a5c; line-height: 1.4; }
+
+  .card-desc { font-size: 13px; color: #7a5090; line-height: 1.8; margin-bottom: 1rem; }
+
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+  .tag { font-size: 11px; color: #a070c0; background: #f8f0ff; padding: 3px 10px; border-radius: 20px; border: 1px solid #e8d0f8; }
+
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .card-time { font-size: 11px; color: #bbb; }
+  .card-btn {
+    display: inline-block; padding: 10px 20px; border-radius: 50px;
+    font-size: 13px; font-weight: 700; color: #fff;
+    box-shadow: 0 3px 12px rgba(200,80,160,0.3);
+    transition: all 0.2s;
+  }
+  .btn-1 { background: linear-gradient(135deg, #f06090, #c060d0); }
+  .btn-2 { background: linear-gradient(135deg, #a060d0, #6090f0); }
+  .btn-3 { background: linear-gradient(135deg, #f09030, #f06090); }
+  .card:hover .card-btn { transform: scale(1.05); }
+
+  .footer-area { max-width: 480px; margin: 2rem auto 0; text-align: center; }
+  .footer-deco { font-size: 20px; letter-spacing: 8px; margin-bottom: 1rem; opacity: 0.6; }
+  .footer-logo { font-size: 13px; color: #c090d0; margin-bottom: 0.5rem; font-weight: 500; }
+  .footer-text { font-size: 11px; color: #d0b0e0; line-height: 1.7; margin-bottom: 1.25rem; }
+  .line-btn {
+    display: block; padding: 14px; background: #06C755; border-radius: 14px;
+    font-size: 14px; font-weight: 700; color: #fff; text-align: center;
+    text-decoration: none; box-shadow: 0 3px 12px rgba(6,199,85,0.25);
+  }
+</style>
+</head>
+<body>
+
+<!-- キラキラ星 -->
+<div class="stars" id="stars"></div>
+
+<div class="page-content">
+  <div class="header">
+    <span class="header-icon">⭐✨💫</span>
+    <div class="header-badge">🎁 無料診断 3本セット</div>
+    <h1>あなたの使命と<br>豊かさの作り方がわかる</h1>
+    <p>3つの診断を受けて、<br>あなただけの成功パターンを見つけよう✨<br>すべて無料・LINEの特典です</p>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-star">⋆｡˚✩˚｡⋆</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="cards">
+
+    <a href="https://tentai-sikisuu.github.io/okane/" class="card card-1">
+      <div class="card-top">
+        <div class="card-icon-wrap">
+          <div class="pulse pulse-1"></div>
+          <div class="card-icon icon-1" style="padding:0;overflow:hidden;"><img src="https://s3-ap-northeast-1.amazonaws.com/s3.peraichi.com/userData/62159751-f1c8-44f5-8d73-574a0a0014b5/img/9e797ddc-204d-4e86-8250-4b7aaa22874a/______2_.png" style="width:100%;height:100%;object-fit:cover;border-radius:18px;"></div>
+        </div>
+        <div class="card-info">
+          <div class="card-badge badge-1">✦ STEP 1</div>
+          <div class="card-title">起業フェーズ×<br>お金タイプ診断</div>
+        </div>
+      </div>
+      <div class="card-desc">今どのステージにいて、どんなお金グセがあるか。あなたに合った豊かさの作り方がわかります。</div>
+      <div class="card-tags">
+        <span class="tag">💸 起業フェーズ</span>
+        <span class="tag">💡 お金グセ</span>
+        <span class="tag">📈 月商アップ</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-time">⏱ 約3分・16問</span>
+        <span class="card-btn btn-1">診断する →</span>
+      </div>
+    </a>
+
+    <a href="https://tentai-sikisuu.github.io/shimei/" class="card card-2">
+      <div class="card-top">
+        <div class="card-icon-wrap">
+          <div class="pulse pulse-2"></div>
+          <div class="card-icon icon-2" style="padding:0;overflow:hidden;"><img src="https://s3-ap-northeast-1.amazonaws.com/s3.peraichi.com/userData/62159751-f1c8-44f5-8d73-574a0a0014b5/img/0df1737c-4c11-4e46-b0a8-be9342d46dd2/__.png" style="width:100%;height:100%;object-fit:cover;border-radius:18px;"></div>
+        </div>
+        <div class="card-info">
+          <div class="card-badge badge-2">✦ STEP 2</div>
+          <div class="card-title">使命と強み診断<br>（天体色数）</div>
+        </div>
+      </div>
+      <div class="card-desc">生年月日・出生時刻・出生地から、太陽・月・統合色数を算出。あなたの使命と強みを星から読み解きます。</div>
+      <div class="card-tags">
+        <span class="tag">⭐ 使命</span>
+        <span class="tag">💜 強み</span>
+        <span class="tag">🌟 天体色数</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-time">⏱ 約1分・入力するだけ</span>
+        <span class="card-btn btn-2">診断する →</span>
+      </div>
+    </a>
+
+    <a href="https://tentai-sikisuu.github.io/miryoku/" class="card card-3">
+      <div class="card-top">
+        <div class="card-icon-wrap">
+          <div class="pulse pulse-3"></div>
+          <div class="card-icon icon-3" style="padding:0;overflow:hidden;"><img src="https://s3-ap-northeast-1.amazonaws.com/s3.peraichi.com/userData/62159751-f1c8-44f5-8d73-574a0a0014b5/img/99afe750-e7ec-013e-f15a-0a58a9feac02/%E5%90%8D%E7%A7%B0%E6%9C%AA%E8%A8%AD%E5%AE%9A%E3%81%AE%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%20(6).png" style="width:100%;height:100%;object-fit:cover;border-radius:18px;"></div>
+        </div>
+        <div class="card-info">
+          <div class="card-badge badge-3">✦ STEP 3</div>
+          <div class="card-title">魅力タイプ診断</div>
+        </div>
+      </div>
+      <div class="card-desc">王様・子供・貴族・社長・学者の5タイプ。あなたの魅力の星と、最大限に輝く方法がわかります。</div>
+      <div class="card-tags">
+        <span class="tag">👑 魅力タイプ</span>
+        <span class="tag">🌈 強みの活かし方</span>
+        <span class="tag">💼 ビジネス</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-time">⏱ 約4分・40問</span>
+        <span class="card-btn btn-3">診断する →</span>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="footer-area">
+    <div class="footer-deco">✦ ✧ ✦</div>
+    <div class="footer-logo">意識の探究ラボMitra｜日高愛子</div>
+    <div class="footer-text">3つ全部受けると、使命・強み・お金パターンが丸ごとわかります💜</div>
+    <a href="https://lin.ee/RNhu4AB" class="line-btn">💬 公式LINEに戻る</a>
+  </div>
+</div>
+
+<script>
+// キラキラ星を生成
+const starsEl = document.getElementById('stars');
+const colors = ['#f06090','#c060d0','#a060d0','#f0c0e0','#e0d0ff','#ffc0d8'];
+for (let i = 0; i < 40; i++) {
+  const star = document.createElement('div');
+  star.className = 'star';
+  const size = Math.random() * 6 + 3;
+  star.style.cssText = `
+    width: ${size}px; height: ${size}px;
+    left: ${Math.random() * 100}%;
+    top: ${Math.random() * 100}%;
+    background: ${colors[Math.floor(Math.random() * colors.length)]};
+    --dur: ${Math.random() * 3 + 2}s;
+    animation-delay: ${Math.random() * 3}s;
+    box-shadow: 0 0 ${size * 2}px ${colors[Math.floor(Math.random() * colors.length)]};
+  `;
+  starsEl.appendChild(star);
+}
+</script>
+</body>
+</html>
