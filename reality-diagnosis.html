@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>現実が変わらない理由診断</title>
+<style>
+  :root{
+    --bg: #f4ede9;
+    --card: #fffaf7;
+    --rose-deep: #b06a7d;
+    --rose-mid: #c98a9b;
+    --rose-pale: #ecd9dd;
+    --ink: #4a3b3e;
+    --ink-soft: #8a7478;
+    --gold: #c9a45c;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background: var(--bg);
+    font-family: "Hiragino Sans","Yu Gothic",sans-serif;
+    color: var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding: 32px 16px;
+  }
+  .app{
+    width:100%;
+    max-width:560px;
+  }
+  .screen{ display:none; }
+  .screen.active{ display:block; animation: fadeIn .4s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---- intro ---- */
+  .eyebrow{
+    font-size:16px;
+    letter-spacing:.2em;
+    color: var(--rose-deep);
+    text-align:center;
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:34px;
+    line-height:1.5;
+    text-align:center;
+    margin: 0 0 18px;
+    color: var(--ink);
+  }
+  .intro-card{
+    background: var(--card);
+    border-radius:20px;
+    padding:32px 24px;
+    box-shadow: 0 12px 30px rgba(176,106,125,0.12);
+    text-align:center;
+  }
+  .intro-desc{
+    font-size:18px;
+    line-height:1.9;
+    color: var(--ink-soft);
+    margin-bottom:24px;
+  }
+  .type-count{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    margin-bottom:24px;
+    flex-wrap:wrap;
+    font-size:16px;
+    color:var(--ink-soft);
+  }
+  .dot12{
+    width:8px;height:8px;border-radius:50%;
+    background: var(--rose-pale);
+  }
+  button.primary{
+    background: linear-gradient(135deg, var(--rose-mid), var(--rose-deep));
+    color:#fff;
+    border:none;
+    border-radius:999px;
+    padding:16px 40px;
+    font-size:20px;
+    letter-spacing:.05em;
+    cursor:pointer;
+    box-shadow: 0 8px 20px rgba(176,106,125,0.35);
+    transition: transform .15s ease;
+  }
+  button.primary:active{ transform: scale(0.97); }
+
+  /* ---- quiz ---- */
+  .progress-wrap{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:28px;
+  }
+  .progress-bar{
+    flex:1;
+    height:4px;
+    background: var(--rose-pale);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background: var(--rose-deep);
+    border-radius:2px;
+    transition: width .3s ease;
+  }
+  .progress-num{
+    font-size:16px;
+    color: var(--ink-soft);
+    white-space:nowrap;
+  }
+  .q-card{
+    background: var(--card);
+    border-radius:20px;
+    padding:40px 28px;
+    box-shadow: 0 12px 30px rgba(176,106,125,0.12);
+    text-align:center;
+    min-height:180px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .q-text{
+    font-size:22px;
+    line-height:1.9;
+    margin-bottom:8px;
+  }
+  .answers{
+    display:flex;
+    gap:12px;
+    margin-top:32px;
+  }
+  .ans-btn{
+    flex:1;
+    padding:16px 0;
+    border-radius:14px;
+    border:1.5px solid var(--rose-pale);
+    background:#fff;
+    color: var(--ink);
+    font-size:20px;
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  .ans-btn:hover{ border-color: var(--rose-mid); }
+  .ans-btn.yes{ color: var(--rose-deep); font-weight:bold;}
+
+  /* ---- result ---- */
+  .result-header{
+    text-align:center;
+    margin-bottom: 24px;
+  }
+  .result-label{
+    font-size:16px;
+    letter-spacing:.15em;
+    color: var(--rose-deep);
+  }
+  .result-type{
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:36px;
+    margin: 8px 0 4px;
+  }
+  .result-card{
+    background: var(--card);
+    border-radius:20px;
+    padding:28px 24px;
+    box-shadow: 0 12px 30px rgba(176,106,125,0.12);
+    margin-bottom:16px;
+  }
+  .result-card h3{
+    font-size:16px;
+    color: var(--gold);
+    letter-spacing:.1em;
+    margin:0 0 8px;
+  }
+  .result-card p{
+    font-size:19px;
+    line-height:1.9;
+    margin:0;
+    color: var(--ink);
+  }
+  .sub-badge{
+    display:inline-block;
+    font-size:16px;
+    color: var(--ink-soft);
+    background: var(--rose-pale);
+    padding:4px 12px;
+    border-radius:999px;
+    margin-top:6px;
+  }
+  .all-types-card{
+    background: var(--card);
+    border-radius:20px;
+    padding:20px 18px;
+    box-shadow: 0 12px 30px rgba(176,106,125,0.12);
+    margin-top: 24px;
+  }
+  .all-types-card h3{
+    font-size:13px;
+    color: var(--gold);
+    letter-spacing:.1em;
+    margin:0 0 12px;
+  }
+  .all-types-list{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:6px;
+  }
+  .type-row{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:6px 8px;
+    border-radius:8px;
+    background: var(--bg);
+    font-size:11px;
+    line-height:1.3;
+  }
+  .type-row.highlight{
+    background: linear-gradient(135deg, var(--rose-mid), var(--rose-deep));
+    color:#fff;
+    font-weight:bold;
+  }
+  .type-row .num{
+    font-size:9px;
+    color: var(--ink-soft);
+    min-width:14px;
+  }
+  .type-row.highlight .num{ color: rgba(255,255,255,0.8); }
+
+  /* ---- session cta ---- */
+  .session-card{
+    background: linear-gradient(135deg, var(--rose-deep), #8f4e60);
+    border-radius:20px;
+    padding:32px 24px;
+    text-align:center;
+    color:#fff;
+    margin-top: 24px;
+  }
+  .session-card .session-title{
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:20px;
+    margin: 0 0 14px;
+  }
+  .session-card p{
+    font-size:16px;
+    line-height:1.9;
+    margin: 0 0 8px;
+    opacity:.95;
+  }
+  .session-card .cta-line{
+    font-size:16px;
+    font-weight:bold;
+    margin-top:14px;
+  }
+  .session-photo{
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid rgba(255,255,255,0.5);
+    margin-top:20px;
+  }
+
+  .restart{
+    display:block;
+    margin: 20px auto 0;
+    background:none;
+    border:none;
+    color: var(--ink-soft);
+    font-size:16px;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="eyebrow">RESULT MIRROR DIAGNOSIS</div>
+    <h1>現実が変わらない<br>理由診断</h1>
+    <div class="intro-card">
+      <div class="intro-desc">
+        24個の質問に「はい」「いいえ」で答えるだけ。<br>
+        あなたが無意識にハマっている<br>
+        「現実が動かない理由」12タイプの中から、<br>
+        今いちばん強く出ているタイプがわかります。
+      </div>
+      <div class="type-count">
+        <span class="dot12" style="background:var(--rose-deep)"></span>
+        <span>12タイプ診断・所要時間 約2分</span>
+      </div>
+      <button class="primary" onclick="startQuiz()">診断をはじめる</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-num" id="progressNum">1 / 24</div>
+    </div>
+    <div class="q-card">
+      <div class="q-text" id="qText"></div>
+      <div class="answers">
+        <button class="ans-btn" onclick="answer(false)">いいえ</button>
+        <button class="ans-btn yes" onclick="answer(true)">はい</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screen-result">
+    <div class="result-header">
+      <div class="result-label">あなたの現実が動かない理由は</div>
+      <div class="result-type" id="mainTypeName"></div>
+      <span class="sub-badge" id="subTypeBadge"></span>
+    </div>
+
+    <div class="result-card">
+      <h3>根本原因</h3>
+      <p id="rootCause"></p>
+    </div>
+    <div class="result-card">
+      <h3>書き換え方向性</h3>
+      <p id="rewriteDir"></p>
+    </div>
+
+    <div class="all-types-card">
+      <h3>12タイプ一覧</h3>
+      <div class="all-types-list" id="allTypesList"></div>
+    </div>
+
+    <div class="session-card">
+      <div class="session-title">潜在意識の紐解きセッション 45分</div>
+      <p>結果はどうだったかな？<br>潜在意識のつまずきポイントが分かったら、個別セッションで紐解こう！</p>
+      <div class="cta-line">希望者は「体験セッション希望」って連絡してね✨✨</div>
+      <img class="session-photo" src="https://s3-ap-northeast-1.amazonaws.com/s3.peraichi.com/userData/62159751-f1c8-44f5-8d73-574a0a0014b5/img/8427fd4f-bebc-428d-9321-0e76a56665bd/ChatGPT_Image_2026_6_27__00_48_05.png" alt="愛子さん">
+    </div>
+
+    <button class="restart" onclick="location.reload()">もう一度診断する</button>
+  </div>
+
+</div>
+
+<script>
+const TYPES = [
+  {
+    name: "感情コントロール不足タイプ",
+    questions: [
+      "感情が動くと、そのことしか考えられなくなる",
+      "お金の使い方が、その日の気分で変わる"
+    ],
+    root: "感情が動いた瞬間、もうその感情でいっぱいになっちゃうタイプ。他のこと全然手につかなくなるよね。感情に振り回されてるっていうより、感情と自分の境界がなくなっちゃってる状態なの。小さい頃から「感情は抑えるもの」って育ってきたか、逆に「感情のままでいい」って言われて扱い方を教わってこなかったか。お金の使い方まで気分で変わっちゃうのは、感情に主導権握られてるサインだよ。",
+    rewrite: "感情、なくす必要ないからね。大事なのは、感情が起きた瞬間と、それに反応するまでの間に、ちょっとだけ間を置くこと。感情って情報であって、命令じゃないの。「今、感情動いてるな」って気づくだけで、主導権はちょっとずつ自分に戻ってくるよ。"
+  },
+  {
+    name: "他責・環境のせいタイプ",
+    questions: [
+      "うまくいかない理由を話すとき、環境や相手のせいにしていることが多い",
+      "「あの人さえいなければ」と思うことがよくある"
+    ],
+    root: "「自分が源」って認めるの、実はめちゃくちゃ勇気いることなんだよね。だって、しんどかった出来事も自分が創ったって認めることになるから。過去に「どうしようもなかった」「無力だった」って経験があると、無意識に環境や誰かのせいにして自分を守っちゃう。それ悪いことじゃなくて、そうやって自分を守ってきた歴史があるってだけ。",
+    rewrite: "「自分のせいにする」と「自分で責任取る」は全然別物だからね。責任を取り戻すって、自分を責めることじゃなくて、「私にはこの現実選び直す力がある」って認めること。まずは小さい出来事ひとつだけ、「これ自分が創った」って言葉にしてみて。"
+  },
+  {
+    name: "他人軸・一般常識タイプ",
+    questions: [
+      "「普通はこうする」を基準に選択することが多い",
+      "自分が本当は何をしたいのか、聞かれるとすぐに答えられない"
+    ],
+    root: "「普通はこうする」を基準に選んできたのは、本音出すと嫌われる・場が壊れるっていう不安があったから。空気読むのが得意で、それを評価されてきた人ほど、自分の本音がどこにあるかわかんなくなっていくんだよね。気づいたら、自分がどうしたいかより、周りに合わせることの方が優先順位高くなっちゃってる。",
+    rewrite: "本音出したからって、関係壊れるとは限らないよ。むしろ隠し続ける方が、関係も自分もじわじわ消耗していく。小さい「私はこうしたい」を、安全な相手から言葉にしていく練習が、自分軸取り戻す第一歩になるよ。"
+  },
+  {
+    name: "隠れ現状維持タイプ",
+    questions: [
+      "変わりたいと言いながら、実は今のままでもいいと思っている自分がいる",
+      "新しい一歩を踏み出す直前に、理由をつけてやめてしまう"
+    ],
+    root: "「変わりたい」って本気で思ってるのに、なぜか一歩手前でブレーキかかっちゃう。それ、変化そのものを脳が「危険」って判定してるだけなの。今の状況どんなに辛くても、「知ってる状況」の方が「知らない状況」より安全って、無意識は判断しちゃう。理由つけてやめちゃうのは、意志が弱いんじゃなくて、安全装置が働いてるだけだからね。",
+    rewrite: "いきなり大きく変わろうとしなくていいよ。小さい変化を、小さい成功体験として積み重ねていくことで、無意識に「変わっても大丈夫だった」ってデータあげていく。変化への抵抗は、無理に壊すものじゃなくて、少しずつ緩めていくものだよ。"
+  },
+  {
+    name: "価値観の矛盾タイプ",
+    questions: [
+      "頭では「やるべき」とわかっているのに、体が動かないことが多い",
+      "望んでいるはずなのに、チャンスが来ると避けてしまう"
+    ],
+    root: "頭では「やるべき」ってわかってるのに、体がついてこない。それ、望むこと・受け取ることそのものに、どこかで罪悪感感じてるからなんだよね。「私だけ幸せになっていいのかな」「こんな簡単に手に入れていいのかな」っていう無意識の声が、チャンスの目の前でブレーキ踏ませちゃう。",
+    rewrite: "望んでいい。受け取っていい。この許可、他の誰でもなく自分自身に出し直すのが最初の一歩。罪悪感、無理に消そうとしなくていいからね。ただ「望んでもいい」って選択肢が自分にはある、って知るだけで、矛盾は少しずつ緩んでいくよ。"
+  },
+  {
+    name: "人間関係優先タイプ",
+    questions: [
+      "嫌われることが怖くて、本音を飲み込むことが多い",
+      "人間関係を変えないと現実は変わらないと、うすうす感じている"
+    ],
+    root: "嫌われるのが怖くて、本音飲み込む癖ついてきたよね。その根っこには、「ありのままの自分じゃ愛されない」っていう自己価値の低さがあるの。過去の恋愛や人間関係で繰り返されてきたパターンが、今のパートナーシップや周りとの関係にも、形変えてそのまま出てきてるんだよね。",
+    rewrite: "本音言って嫌われたとしても、それって「自分の価値がなくなった」ことにはならないからね。自己価値と、相手からの評価は別のものなの。まずは小さい「NO」や本音を、安全な関係の中で伝える練習から、自己価値の再構築が始まるよ。"
+  },
+  {
+    name: "情報不足・迷子タイプ",
+    questions: [
+      "何から手をつければいいのか、具体的な方法がわからない",
+      "やる気はあるのに、次の一歩が見えない"
+    ],
+    root: "メンタルは整ってる。やる気もある。それなのに動けないのは、根性とか意識の問題じゃなくて、単純に「具体的な地図」持ってないだけなんだよね。情報とかインプットはめちゃくちゃ集めてきたのに、それを「今日、何するか」まで落とし込む作業が抜けちゃってる。",
+    rewrite: "必要なのは、もっと学ぶことじゃなくて、今日ひとつだけ具体的な行動を決めること。壮大な計画より、「今日の最初の一歩」を明確にする方が、現実動かす力になるよ。"
+  },
+  {
+    name: "行動力不足タイプ",
+    questions: [
+      "始める前に考えすぎて、動けなくなることが多い",
+      "始めても、人の反応が気になってすぐ止めてしまう"
+    ],
+    root: "考えすぎて動けなくなるのは、失敗とか他人の評価への恐怖の裏返しなんだよね。始めてみても、人の反応気になってすぐ立ち止まっちゃうのは、完璧にやんなきゃ意味ないって思い込みが強いから。",
+    rewrite: "最初から完璧である必要ないからね。小さく試して、様子見ながら修正していい、って許可を自分に出してあげて。「やってみて、変えていい」って前提に立てると、動くハードルが一気に下がるよ。"
+  },
+  {
+    name: "時間・エネルギー枯渇タイプ",
+    questions: [
+      "情報収集する時間もないほど、日々に追われている",
+      "やりたいことより先に、目の前のことで手一杯になる"
+    ],
+    root: "育児とか日々の予定でいっぱいいっぱいで、そもそも自分に使えるリソース(時間・体力・気力)残ってないんだよね。情報収集とか行動より先に、目の前のことで手一杯になっちゃうのは、自分の優先順位がいつも一番後回しにされてるから。",
+    rewrite: "大きい行動を無理に増やさなくていいよ。まずは1日5分でも、自分のための時間を先取りで確保することから。自分の優先順位を後回しにする習慣そのものに気づくのが、最初の一歩になるよ。"
+  },
+  {
+    name: "お金ブロック誤放出タイプ",
+    questions: [
+      "お金のブロックを外そうとしてから、逆にお金に不安を感じるようになった",
+      "不安なとき、後先考えずにお金を使ってしまう"
+    ],
+    root: "お金のブロック外そうとした結果、逆に「お金ない」「お金怖い」って不安が強まっちゃうことあるんだよね。これ、ブロックの外し方や方向性間違えて、無意識の警戒心をかえって刺激しちゃったのが原因。",
+    rewrite: "お金は「怖いもの」でも「危険なもの」でもなくて、安心して受け取って、安心して使えるもの、ってところまで、もう一回安全に結び直す必要があるよ。焦って一気に外そうとしないで、小さい安心の実感を積み重ねていってね。"
+  },
+  {
+    name: "学び課金過多タイプ",
+    questions: [
+      "今の学びを活かしきる前に、次の講座やセミナーが気になってしまう",
+      "学んだことをアウトプットする前に、次のインプットを始めてしまう"
+    ],
+    root: "「もっと学ばなきゃ」「まだ自分には足りない」っていう自己不信を、新しい講座やセミナーへの課金で埋め合わせようとしちゃう。自己投資を回収する前に、次の自己投資に手を伸ばしちゃうから、いつまでもアウトプット追いつかないんだよね。",
+    rewrite: "新しいこと学ぶ前に、今すでに持ってるものをひとつだけアウトプットしてみて。足りないから学ぶんじゃなくて、今あるものを使い切る、って順番に切り替えるだけで、現実動き出すよ。"
+  },
+  {
+    name: "破壊と創造タイプ",
+    questions: [
+      "新しいことを始めるのは得意だけど、続けるのが苦手",
+      "一つのことをコツコツ積み上げるより、あれこれ手を広げたくなる"
+    ],
+    root: "続けることができなくて、積み上げができないタイプ。行動力高いから人からは賞賛されやすいし、自分でも長所だと思ってる人多いんだよね。でも根本的には、安定とか安心を受け取ることへの抵抗があるの。新しく始めるのは得意でも、形になる前に次のことへ手伸ばしちゃうのは、積み上げて安定することを心のどこかで怖がってるから。",
+    rewrite: "新しく始める力はそのままでいいよ。大事なのは、ひとつの柱を育てながらも安定を受け取っていいって、自分に許可を出してあげること。積み上げるのは退屈なことじゃなくて、安心を受け取る練習だって捉え直してみて。"
+  }
+];
+
+// Build flat question list, tagging each with its type index
+let QUESTIONS = [];
+TYPES.forEach((t, idx) => {
+  t.questions.forEach(q => QUESTIONS.push({ text: q, typeIndex: idx }));
+});
+
+let current = 0;
+let scores = new Array(TYPES.length).fill(0);
+
+function startQuiz(){
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  showQuestion();
+}
+
+function showQuestion(){
+  document.getElementById('qText').textContent = QUESTIONS[current].text;
+  document.getElementById('progressNum').textContent = (current+1) + " / " + QUESTIONS.length;
+  document.getElementById('progressFill').style.width = ((current)/QUESTIONS.length*100) + "%";
+}
+
+function answer(isYes){
+  if(isYes){
+    scores[QUESTIONS[current].typeIndex]++;
+  }
+  current++;
+  if(current < QUESTIONS.length){
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult(){
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-result').classList.add('active');
+
+  // find top and second type by score, tie broken by order
+  let ranked = scores.map((s,i)=>({score:s, idx:i}))
+                      .sort((a,b)=> b.score - a.score);
+  let mainIdx = ranked[0].idx;
+  let main = TYPES[mainIdx];
+  let sub = TYPES[ranked[1].idx];
+
+  document.getElementById('mainTypeName').textContent = main.name;
+  document.getElementById('subTypeBadge').textContent = "隠れタイプ: " + sub.name;
+  document.getElementById('rootCause').textContent = main.root;
+  document.getElementById('rewriteDir').textContent = main.rewrite;
+
+  const listEl = document.getElementById('allTypesList');
+  listEl.innerHTML = "";
+  TYPES.forEach((t, i) => {
+    const row = document.createElement('div');
+    row.className = 'type-row' + (i === mainIdx ? ' highlight' : '');
+    row.innerHTML = '<span class="num">' + String(i+1).padStart(2,'0') + '</span><span>' + t.name + '</span>';
+    listEl.appendChild(row);
+  });
+}
+</script>
+</body>
+</html>
